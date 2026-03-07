@@ -1,8 +1,17 @@
 from fastapi import FastAPI
 from models import Product
+from database import session , engine
+import database_models
 
 
 app= FastAPI()
+
+database_models.Base.metadata.create_all(bind =engine)
+
+@app.get('/') 
+def greet():
+    return ("Welcome to Telesco Trac")
+
 
 products = [
     Product(id=1, name="Phone", description="A smartphone", price=699.99, quantity=50),
@@ -11,12 +20,11 @@ products = [
     Product(id=4, name="Table", description="A wooden table", price=199.99, quantity=20),
 ]
 
-@app.get('/') 
-def greet():
-    return ("Welcome to Telesco Trac")
 
 @app.get("/products")
 def get_all_products():
+        db = session()
+        db.query
         return products
 
 @app.get("/product/{id}")
