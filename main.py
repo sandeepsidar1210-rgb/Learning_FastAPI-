@@ -20,11 +20,27 @@ products = [
     Product(id=4, name="Table", description="A wooden table", price=199.99, quantity=20),
 ]
 
+def init_db():
+     db = session()
+     count =db.query(database_models.Product).count
+
+     if count ==0:
+        for product in products:
+            db.add(database_models.Product(**product.model_dump()))
+        
+     db.commit()
+
+
+init_db()
+
 
 @app.get("/products")
 def get_all_products():
         db = session()
+        # products = db.query(database_models.Product).all()
         db.query
+
+        # print(f"DEBUG: Found these products: {products}")
         return products
 
 @app.get("/product/{id}")
@@ -59,4 +75,4 @@ def delete_product(id:int):
           if products[i].id == id:
                del products[i]
                return ("product deleted successfully")
-     return("Product not found")               
+     return("Product not found") 
