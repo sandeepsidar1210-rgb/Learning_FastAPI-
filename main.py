@@ -1,7 +1,9 @@
-from fastapi import FastAPI
+from fastapi import Depends,FastAPI
 from models import Product
 from database import session , engine
+from sqlalchemy.orm import Session
 import database_models
+
 
 
 app= FastAPI()
@@ -20,6 +22,16 @@ products = [
     Product(id=4, name="Table", description="A wooden table", price=199.99, quantity=20),
 ]
 
+def get_db():
+    db = session()
+    try:
+        yield db
+    finally:
+     db.close()
+     
+          
+     
+
 def init_db():
      db = session()
      count =db.query(database_models.Product).count
@@ -35,20 +47,18 @@ init_db()
 
 
 @app.get("/products")
-def get_all_products():
-        db = session()
-        # products = db.query(database_models.Product).all()
-        db.query
-
-        # print(f"DEBUG: Found these products: {products}")
-        return products
+def get_all_products(db:Session = Depends(get_db)):
+    
+        db_products = db.query(database_models.Product).all()
+        
+        return db_products
 
 @app.get("/product/{id}")
-def get_product_byid(id:int):
-    for product in products:
-        if product.id == id:
-            return products[id-1]
-        else:
+def get_product_byid(id:int ,db:Session = Depends(get_db)):
+    db_product = db.query(database_models.Product).filter(database_models.Product.id == id).first()
+    if db_product:
+            return db_product
+    else:
             return ("no product found")
 
 
